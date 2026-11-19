@@ -65,24 +65,27 @@ public class Player : MonoBehaviour {
     // Update is called once per frame
     void Update() {
         Look();
-      
+        Move();
+       
         
     }
 
     void FixedUpdate() {
-        Move();
-        m_charC.Move(m_moveVelocity * Time.fixedDeltaTime);
+        
     }
 
     bool IsGrounded() {
-        float maxDistance = 0.1f;
-         float sweepRadius = m_charC.radius * 0.99f;
-         return (Physics.SphereCast(
+        float maxDistance = 1f;
+        float sweepRadius = m_charC.radius * 0.99f;
+        return (Physics.SphereCast(
              transform.position,
-             maxDistance - sweepRadius,
+             sweepRadius,
              Vector3.down,
-             out var info
-         ) || m_charC.isGrounded); 
+             out var info,
+             maxDistance - sweepRadius,
+             m_groundMask,
+             QueryTriggerInteraction.Ignore
+             ) || m_charC.isGrounded); 
     }
     
     void Move() {
@@ -101,8 +104,10 @@ public class Player : MonoBehaviour {
             Dampen();
         } else {
             AirAccelerate();
-            m_moveVelocity.y -= Gravity * Time.fixedDeltaTime;
+            m_moveVelocity.y -= Gravity * Time.deltaTime;
         }
+        
+        m_charC.Move(m_moveVelocity * Time.deltaTime);
     }
 
     void AirAccelerate() { // prob won't be in air so
@@ -120,7 +125,7 @@ public class Player : MonoBehaviour {
         if (addSpd <= 0.0f)
             return;
 
-        accelSpd = m_moveAcceleration * wishSpd * Time.fixedDeltaTime;
+        accelSpd = m_moveAcceleration * wishSpd * Time.deltaTime;
 //main diff with air accel is wishspd rather than Speed
 
         if (accelSpd >= addSpd)
@@ -141,7 +146,7 @@ public class Player : MonoBehaviour {
         if (addSpd <= 0.0f)
             return;
 
-        accelSpd = m_moveAcceleration * Time.fixedDeltaTime * m_moveSpeed;
+        accelSpd = m_moveAcceleration * Time.deltaTime * m_moveSpeed;
         if (accelSpd >= addSpd)
             accelSpd = addSpd;
 
@@ -160,7 +165,7 @@ public class Player : MonoBehaviour {
         
         control = velSpd;
 
-        newSpd = velSpd - Time.fixedDeltaTime * control * m_moveDrag;
+        newSpd = velSpd - Time.deltaTime * control * m_moveDrag;
         if (newSpd < 0.0f)
             newSpd = 0.0f;
 
