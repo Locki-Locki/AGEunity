@@ -7,48 +7,55 @@ public class Player : MonoBehaviour {
     [Category("References")]
     [SerializeField] private PlayerInput m_pi;
     [SerializeField] private Camera m_playerCamera;
-    [SerializeField] private Camera m_ViewModelCamera;
-
+    [SerializeField] private Camera m_viewModelCamera;
+    [SerializeField] private CharacterController m_charC;
+    [SerializeField] private LayerMask m_groundMask;
     //Input References
-    private InputActionReference m_lookAct;
-    private InputActionReference m_moveAct;
+    private InputAction m_lookAct;
+    private InputAction m_moveAct;
 
 
     [Category("Constant Members")]
     [Header("movement")]
     [SerializeField] private float m_moveSpeed;
+    [SerializeField] private float m_moveAcceleration;
     [SerializeField] private float m_moveDrag;
-
-    [SerializeField] private float m_moveMaxVelocity;
+    [SerializeField] private float m_moveStopSpeed;
+    [SerializeField] private float m_moveMaxSpeed;
+    const float Gravity = 9.81f;
     [Header("look")]
     [SerializeField] private float m_lookSpeed;
+    [SerializeField] private float m_mouseSensitivity;
     [SerializeField] private float m_lookDrag;
+    [SerializeField] private bool m_wishLookOnly;
 
     //movement
-    private Vector3 m_moveVelocity;
-    private Vector2 m_moveWish;
+    [SerializeField] private Vector3 m_moveVelocity;
+    [SerializeField] private Vector2 m_moveWish;
+    private Vector3 m_moveWishVelocity;
 
     //look bs
-    private Vector2 m_lookWish;
+    [SerializeField] private Vector2 m_lookWish;
+    [SerializeField] private float m_lookCameraPitch;
     private Vector2 m_lookSway;
     private Vector2 m_lookVelocity;
     private Vector2 m_lookOffset; //viewpunch, like Counter Strike
     //aim (part of look, this is for the ray cast direction for the gun based on camera forward)
-    private Vector2 m_aimRNG;
-    private Vector2 m_aimOffset;
+    
 
-
-    void AssignInputActions() {
-        AssignInputAction("Look", m_lookAct);
-        AssignInputAction("Move", m_moveAct);
+    private void AssignInputActions() {
+        //AssignInputAction("Look", m_lookAct);
+        m_lookAct = m_pi.currentActionMap.FindAction("Look");
+        //AssignInputAction("Move", m_moveAct);
+        m_moveAct = m_pi.currentActionMap.FindAction("Move");
         
     }
 
-    void AssignInputAction(string actionName, InputActionReference actionReference) {
-        var act = m_pi.currentActionMap.FindAction(actionName);
-        actionReference.Set(act);
-    }
-
+    /*private void AssignInputAction(string actionName, InputAction act) {
+        act = m_pi.currentActionMap.FindAction(actionName);
+    }*/
+    
+    
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start() {
@@ -57,15 +64,124 @@ public class Player : MonoBehaviour {
 
     // Update is called once per frame
     void Update() {
+        Look();
+      
         
     }
 
+    void FixedUpdate() {
+        Move();
+        m_charC.Move(m_moveVelocity * Time.fixedDeltaTime);
+    }
+
+    bool IsGrounded() {
+        float maxDistance = 0.1f;
+         float sweepRadius = m_charC.radius * 0.99f;
+         return (Physics.SphereCast(
+             transform.position,
+             maxDistance - sweepRadius,
+             Vector3.down,
+             out var info
+         ) || m_charC.isGrounded); 
+    }
     
     void Move() {
+        m_moveWish = m_moveAct.ReadValue<Vector2>();
+        m_moveWishVelocity = m_moveWish.x * transform.right + m_moveWish.y * transform.forward;
+        if (IsGrounded()) {
+            Physics.Raycast(transform.position, Vector3.down, 
+                out RaycastHit hit, 
+                1.3f, m_groundMask, QueryTriggerInteraction.Ignore);
+
+            if (hit.collider != null || hit.normal != Vector3.up) {
+                m_moveWishVelocity = Vector3.ProjectOnPlane(m_moveWishVelocity, hit.normal).normalized;
+            }
+            
+            Accelerate();
+            Dampen();
+        } else {
+            AirAccelerate();
+            m_moveVelocity.y -= Gravity * Time.fixedDeltaTime;
+        }
+    }
+
+    void AirAccelerate() { // prob won't be in air so
+        float addSpd = 0.0f;
+        float accelSpd = 0.0f;
+        float wishSpd = 0.0f;
+        float curSpd = 0.0f;
+
+        wishSpd = m_moveWishVelocity.magnitude;
+
+        curSpd = Vector3.Dot(m_moveVelocity, m_moveWishVelocity);
+
+        addSpd = wishSpd - curSpd;
+
+        if (addSpd <= 0.0f)
+            return;
+
+        accelSpd = m_moveAcceleration * wishSpd * Time.fixedDeltaTime;
+//main diff with air accel is wishspd rather than Speed
+
+        if (accelSpd >= addSpd)
+            accelSpd = addSpd;
+
+        m_moveVelocity += accelSpd * m_moveWishVelocity;
+    }
+    
+    void Accelerate() { //quake because i've used it 3 times atp why not
+        float addSpd = 0.0f;
+        float accelSpd = 0.0f;
+        float curSpd = 0.0f;
+
+        curSpd = Vector3.Dot(m_moveVelocity, m_moveWishVelocity);
+
+        addSpd = m_moveSpeed - curSpd;
+
+        if (addSpd <= 0.0f)
+            return;
+
+        accelSpd = m_moveAcceleration * Time.fixedDeltaTime * m_moveSpeed;
+        if (accelSpd >= addSpd)
+            accelSpd = addSpd;
+
+        m_moveVelocity += accelSpd * m_moveWishVelocity;
 
     }
 
-    void Look() {
+    void Dampen() {
+        float newSpd = 0.0f;
+        float control = 0.0f;
+        float velSpd = 0.0f;
 
+        velSpd = m_moveVelocity.magnitude;
+
+        if (velSpd < 0.1f || m_moveVelocity == Vector3.zero) return;
+        
+        control = velSpd;
+
+        newSpd = velSpd - Time.fixedDeltaTime * control * m_moveDrag;
+        if (newSpd < 0.0f)
+            newSpd = 0.0f;
+
+        if (newSpd != velSpd) {
+            newSpd /= velSpd;
+            m_moveVelocity *= newSpd;
+        } 
+        
+    }
+    
+    void Look()
+    {
+        //likely to refactor
+        m_lookWish = m_lookAct.ReadValue<Vector2>();
+        m_lookCameraPitch -= m_lookWish.y * m_mouseSensitivity;
+        m_lookCameraPitch = Mathf.Clamp(m_lookCameraPitch, -88.0f, 88.0f);
+        m_playerCamera.transform.localRotation = Quaternion.Euler(Vector3.right * m_lookCameraPitch);
+        transform.Rotate(Vector3.up * (m_lookWish.x * m_mouseSensitivity));
+        
+        if (m_wishLookOnly) return;
+        
+        //clunky stuff beyond here.
     }
 }
