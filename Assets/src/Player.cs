@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 public class Player : MonoBehaviour {
     [Category("References")]
@@ -10,6 +11,7 @@ public class Player : MonoBehaviour {
     [SerializeField] private Camera m_viewModelCamera;
     [SerializeField] private CharacterController m_charC;
     [SerializeField] private LayerMask m_groundMask;
+    public Weapon m_currentWeapon;
     //Input References
     private InputAction m_lookAct;
     private InputAction m_moveAct;
@@ -51,7 +53,7 @@ public class Player : MonoBehaviour {
         
     }
 
-    /*private void AssignInputAction(string actionName, InputAction act) {
+    /*private void AssignInputAction(string actionName, InputActionReference act) {
         act = m_pi.currentActionMap.FindAction(actionName);
     }*/
     
@@ -74,6 +76,10 @@ public class Player : MonoBehaviour {
         
     }
 
+    void Shoot() {
+        
+    }
+    
     bool IsGrounded() {
         float maxDistance = 1f;
         float sweepRadius = m_charC.radius * 0.99f;
