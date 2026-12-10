@@ -1,13 +1,11 @@
 using UnityEngine;
 
+[CreateAssetMenu(fileName = "Weapon", menuName = "Weapon")]
 public class Weapon : ScriptableObject {
+    [SerializeField] Player m_player;
     
     [SerializeField] float m_fireRate;
     [SerializeField] float m_damage;
-    [SerializeField] float m_kickBack;
-
-    [SerializeField] int m_ammo;
-    [SerializeField] int m_maxAmmo;
     
     
     
@@ -21,7 +19,7 @@ public class Weapon : ScriptableObject {
         
     }*/
 
-    public virtual void Shoot() {
-        
+    public virtual void Shoot(Vector3 cameraForward, Vector3 cameraPosition) {
+        Debug.Log("Base Shoot invoked, this shouldn't be happening...");
     }
 }

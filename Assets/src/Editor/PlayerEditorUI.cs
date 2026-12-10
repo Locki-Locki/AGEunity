@@ -1,7 +1,6 @@
-using UnityEngine;
-using UnityEditor;
+/*using UnityEngine;
 
-/*[CustomEditor(typeof(Player))]
+[CustomEditor(typeof(Player))]
 public class PlayerEditorUI : Editor {
     public override void OnInspectorGUI() {
         Player p = (Player)target;
