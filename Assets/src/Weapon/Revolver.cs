@@ -1,6 +1,6 @@
 using UnityEngine;
 
-    [CreateAssetMenu(fileName = "Revolver", menuName = "Scriptable Objects/Revolver")]
+[CreateAssetMenu(fileName = "Revolver", menuName = "Weapon/Revolver")]
 public class Revolver : Weapon {
         [SerializeField] Transform m_ViewModelLaserPosition;    
     

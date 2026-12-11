@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1738300279582121033}
   - component: {fileID: 2835631750032337656}
-  - component: {fileID: 7202061046984692350}
   - component: {fileID: 4800791767354449132}
   m_Layer: 0
   m_Name: ViewModelCamera
@@ -86,14 +85,6 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!81 &7202061046984692350
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 795781318168586772}
-  m_Enabled: 1
 --- !u!114 &4800791767354449132
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -334,12 +325,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Player
   m_pi: {fileID: 0}
   m_playerCamera: {fileID: 6929366127215438666}
-  m_ViewModelCamera: {fileID: 2835631750032337656}
+  m_viewModelCamera: {fileID: 0}
+  m_charC: {fileID: 0}
+  m_groundMask:
+    serializedVersion: 2
+    m_Bits: 0
+  m_currentWeapon: {fileID: 0}
   m_moveSpeed: 0
+  m_moveAcceleration: 0
   m_moveDrag: 0
-  m_moveMaxVelocity: 0
+  m_moveStopSpeed: 0
+  m_moveMaxSpeed: 0
   m_lookSpeed: 0
+  m_mouseSensitivity: 0
   m_lookDrag: 0
+  m_wishLookOnly: 0
+  m_moveVelocity: {x: 0, y: 0, z: 0}
+  m_moveWish: {x: 0, y: 0}
+  m_lookWish: {x: 0, y: 0}
+  m_lookCameraPitch: 0
 --- !u!114 &8500746540432492297
 MonoBehaviour:
   m_ObjectHideFlags: 0

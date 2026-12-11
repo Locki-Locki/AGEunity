@@ -15,7 +15,8 @@ public class Player : MonoBehaviour {
     //Input References
     private InputAction m_lookAct;
     private InputAction m_moveAct;
-    private InputAction m_shootAction;
+    private InputAction m_aimAct;
+    private InputAction m_shootAct;
 
     [Category("Constant Members")]
     [Header("movement")]
@@ -52,10 +53,12 @@ public class Player : MonoBehaviour {
         //AssignInputAction("Move", m_moveAct);
         m_moveAct = m_pi.currentActionMap.FindAction("Move");
         
+        m_aimAct = m_pi.currentActionMap.FindAction("Aim");
+        m_shootAct = m_pi.currentActionMap.FindAction("Shoot");
     }
 
     /*private void AssignInputAction(string actionName, InputActionReference act) {
-        act = m_pi.currentActionMap.FindAction(actionName);
+        act = m_pi.currentActionMap.FindAction(actionName); this  literally doesn't work, awesome!
     }*/
     
     
@@ -69,8 +72,9 @@ public class Player : MonoBehaviour {
     void Update() {
         Look();
         Move();
-        GetAim();
+        GetAimForward();
         
+        Shoot();
         
     }
 
@@ -78,16 +82,17 @@ public class Player : MonoBehaviour {
         
     }
 
-    void GetAim() {
+    void GetAimForward() {
         
     }
     
+    
     void Shoot() {
         if ((m_currentWeapon.m_fireType == Weapon.FireType.ESemiAuto
-            && m_shootAction.WasPressedThisFrame())
+            && m_shootAct.WasPressedThisFrame())
             || (m_currentWeapon.m_fireType == Weapon.FireType.EAuto
-            && m_shootAction.IsPressed())) {
-            Weapon.Shoot(m_aimForward,m_playerCamera.transform.position);
+            && m_shootAct.IsPressed())) {
+            m_currentWeapon.Shoot(m_aimForward,m_playerCamera.transform.position);
         }
     }
     
@@ -102,7 +107,7 @@ public class Player : MonoBehaviour {
              maxDistance - sweepRadius,
              m_groundMask,
              QueryTriggerInteraction.Ignore
-             ) || m_charC.isGrounded); 
+             ) || m_charC.isGrounded);  // I took this form our group project, Declan made it SphereCast
     }
     
     void Move() {
