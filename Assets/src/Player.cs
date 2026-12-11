@@ -15,7 +15,7 @@ public class Player : MonoBehaviour {
     //Input References
     private InputAction m_lookAct;
     private InputAction m_moveAct;
-
+    private InputAction m_shootAction;
 
     [Category("Constant Members")]
     [Header("movement")]
@@ -41,7 +41,8 @@ public class Player : MonoBehaviour {
     [SerializeField] private float m_lookCameraPitch;
     private Vector2 m_lookSway;
     private Vector2 m_lookVelocity;
-    private Vector2 m_lookOffset; //viewpunch, like Counter Strike
+    private Vector2 m_lookOffset;//viewpunch, like Counter Strike 
+    private Vector3 m_aimForward;
     //aim (part of look, this is for the ray cast direction for the gun based on camera forward)
     
 
@@ -68,7 +69,8 @@ public class Player : MonoBehaviour {
     void Update() {
         Look();
         Move();
-       
+        GetAim();
+        
         
     }
 
@@ -76,8 +78,17 @@ public class Player : MonoBehaviour {
         
     }
 
-    void Shoot() {
+    void GetAim() {
         
+    }
+    
+    void Shoot() {
+        if ((m_currentWeapon.m_fireType == Weapon.FireType.ESemiAuto
+            && m_shootAction.WasPressedThisFrame())
+            || (m_currentWeapon.m_fireType == Weapon.FireType.EAuto
+            && m_shootAction.IsPressed())) {
+            Weapon.Shoot(m_aimForward,m_playerCamera.transform.position);
+        }
     }
     
     bool IsGrounded() {
