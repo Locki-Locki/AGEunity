@@ -52,7 +52,6 @@ public class Player : MonoBehaviour {
         m_lookAct = m_pi.currentActionMap.FindAction("Look");
         //AssignInputAction("Move", m_moveAct);
         m_moveAct = m_pi.currentActionMap.FindAction("Move");
-        
         m_aimAct = m_pi.currentActionMap.FindAction("Aim");
         m_shootAct = m_pi.currentActionMap.FindAction("Shoot");
     }
@@ -83,16 +82,16 @@ public class Player : MonoBehaviour {
     }
 
     void GetAimForward() {
+        var cameraForward =  m_playerCamera.transform.forward;
         
     }
-    
     
     void Shoot() {
         if ((m_currentWeapon.m_fireType == Weapon.FireType.ESemiAuto
             && m_shootAct.WasPressedThisFrame())
             || (m_currentWeapon.m_fireType == Weapon.FireType.EAuto
             && m_shootAct.IsPressed())) {
-            m_currentWeapon.Shoot(m_aimForward,m_playerCamera.transform.position);
+            m_currentWeapon.Shoot(m_aimForward, m_playerCamera.transform.position);
         }
     }
     
@@ -191,10 +190,11 @@ public class Player : MonoBehaviour {
         if (newSpd < 0.0f)
             newSpd = 0.0f;
 
-        if (newSpd != velSpd) {
-            newSpd /= velSpd;
-            m_moveVelocity *= newSpd;
-        } 
+        if (newSpd == velSpd)
+            return;
+        newSpd /= velSpd;
+        m_moveVelocity *= newSpd;
+        
         
     }
     
