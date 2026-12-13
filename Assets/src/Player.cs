@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Unity.Mathematics.Geometry;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -38,7 +39,7 @@ public class Player : MonoBehaviour {
     [Header("look")]
     [SerializeField] private float m_lookSpeed;
     [SerializeField] private float m_mouseSensitivity;
-    [SerializeField] private float m_lookDrag;
+    //[SerializeField] private float m_lookDrag;
     [SerializeField] private bool m_wishLookOnly;
 
     //movement
@@ -49,11 +50,14 @@ public class Player : MonoBehaviour {
     //look bs
     [SerializeField] private Vector2 m_lookWish;
     [SerializeField] private float m_lookCameraPitch;
-    private Vector2 m_lookSway;
+    private float m_swayi; // sway increment
+    private Vector2 m_lookSwayOffset;
     private Vector2 m_lookVelocity;
-    private Vector2 m_lookOffset;//viewpunch, like Counter Strike 
+    private Vector2 m_lookPunchOffset;//viewpunch, like Counter Strike 
     private Vector3 m_aimForward;
     //aim (part of look, this is for the ray cast direction for the gun based on camera forward)
+    
+    
     
 
     private void AssignInputActions() {
@@ -92,8 +96,15 @@ public class Player : MonoBehaviour {
 
 
     bool Aim() {
-        if (!m_aimAct.IsPressed())
+        if (!m_aimAct.IsPressed()) {
+            if (m_swayi > 0.0f) 
+                m_swayi -= Time.deltaTime;
+
+            m_lookSwayOffset = Vector2.Lerp(m_lookSwayOffset, Vector2.zero, m_lookSpeed * Time.deltaTime);
+            m_lookPunchOffset = Vector2.Lerp(m_lookPunchOffset, Vector2.zero, m_lookSpeed * Time.deltaTime);
+            
             return false;
+        }
         // function isn't just the is pressed we want to get aim forward and do the remaining camera stuff
         
         GetCameraSwayAndZoom();
