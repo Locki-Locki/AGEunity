@@ -90,16 +90,12 @@ public class Player : MonoBehaviour {
         
     }
 
-    void FixedUpdate() {
-        
-    }
-
 
     bool Aim() {
         if (!m_aimAct.IsPressed()) {
             if (m_swayi > 0.0f) 
                 m_swayi -= Time.deltaTime;
-
+            
             m_lookSwayOffset = Vector2.Lerp(m_lookSwayOffset, Vector2.zero, m_lookSpeed * Time.deltaTime);
             m_lookPunchOffset = Vector2.Lerp(m_lookPunchOffset, Vector2.zero, m_lookSpeed * Time.deltaTime);
             
