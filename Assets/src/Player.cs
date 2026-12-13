@@ -19,6 +19,15 @@ public class Player : MonoBehaviour {
     private InputAction m_shootAct;
 
     [Category("Constant Members")]
+
+    enum States { //might be better as STATE class based state machine but can't be fucked
+        ENormal,
+        ESprint,
+        EAim
+    };
+    
+    [SerializeField] private States m_state;
+    
     [Header("movement")]
     [SerializeField] private float m_moveSpeed;
     [SerializeField] private float m_moveAcceleration;
@@ -65,15 +74,15 @@ public class Player : MonoBehaviour {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start() {
         AssignInputActions();
+        
     }
 
     // Update is called once per frame
     void Update() {
         Look();
         Move();
-        GetAimForward();
-        
-        Shoot();
+        if (Aim())
+            Shoot();
         
     }
 
@@ -81,6 +90,22 @@ public class Player : MonoBehaviour {
         
     }
 
+
+    bool Aim() {
+        if (!m_aimAct.IsPressed())
+            return false;
+        // function isn't just the is pressed we want to get aim forward and do the remaining camera stuff
+        
+        GetCameraSwayAndZoom();
+        GetAimForward();
+
+        return true;
+    }
+
+    void GetCameraSwayAndZoom() {
+        
+    }
+    
     void GetAimForward() {
         var cameraForward =  m_playerCamera.transform.forward;
         
@@ -130,7 +155,7 @@ public class Player : MonoBehaviour {
         
         m_charC.Move(m_moveVelocity * Time.deltaTime);
     }
-
+    
     void AirAccelerate() { // prob won't be in air so
         float addSpd = 0.0f;
         float accelSpd = 0.0f;
