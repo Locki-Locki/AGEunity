@@ -21,13 +21,13 @@ public class Player : MonoBehaviour {
 
     [Category("Constant Members")]
 
-    enum States { //might be better as STATE class based state machine but can't be fucked
+    enum States : int { //might be better as STATE class based state machine but can't be fucked
         ENormal,
         ESprint,
         EAim
     };
     
-    [SerializeField] private States m_state;
+    [SerializeField] private States m_state = States.ENormal;
     
     [Header("movement")]
     [SerializeField] private float m_moveSpeed;
@@ -50,8 +50,12 @@ public class Player : MonoBehaviour {
     //look bs
     [SerializeField] private Vector2 m_lookWish;
     [SerializeField] private float m_lookCameraPitch;
+    [Header("Look Sway")]
     private float m_swayi; // sway increment
     private Vector2 m_lookSwayOffset;
+    [SerializeField] float m_lookSwayAmplitude;
+    [SerializeField] float m_lookSwaySpeed;
+    
     private Vector2 m_lookVelocity;
     private Vector2 m_lookPunchOffset;//viewpunch, like Counter Strike 
     private Vector3 m_aimForward;
@@ -85,8 +89,7 @@ public class Player : MonoBehaviour {
     void Update() {
         Look();
         Move();
-        if (Aim())
-            Shoot();
+        
         
     }
 
@@ -99,19 +102,23 @@ public class Player : MonoBehaviour {
             m_lookSwayOffset = Vector2.Lerp(m_lookSwayOffset, Vector2.zero, m_lookSpeed * Time.deltaTime);
             m_lookPunchOffset = Vector2.Lerp(m_lookPunchOffset, Vector2.zero, m_lookSpeed * Time.deltaTime);
             
+            
             return false;
         }
         // function isn't just the is pressed we want to get aim forward and do the remaining camera stuff
+        m_state = States.EAim;
         
-        GetCameraSwayAndZoom();
-        GetAimForward();
+        //looksway
+        m_swayi += m_lookSwaySpeed * Time.deltaTime;
+        m_lookSwayOffset.x = Mathf.Sin(m_swayi) * m_lookSwayAmplitude;
+        m_lookSwayOffset.y = Mathf.Cos(m_swayi * 2)* m_lookSwayAmplitude;
+        
+        //Aim offsets etc.
 
         return true;
     }
 
-    void GetCameraSwayAndZoom() {
-        
-    }
+    
     
     void GetAimForward() {
         var cameraForward =  m_playerCamera.transform.forward;
@@ -119,6 +126,9 @@ public class Player : MonoBehaviour {
     }
     
     void Shoot() {
+        if (!m_currentWeapon) //could do melee here later but what ever
+            return;
+        
         if ((m_currentWeapon.m_fireType == Weapon.FireType.ESemiAuto
             && m_shootAct.WasPressedThisFrame())
             || (m_currentWeapon.m_fireType == Weapon.FireType.EAuto
@@ -239,10 +249,11 @@ public class Player : MonoBehaviour {
         m_playerCamera.transform.localRotation = Quaternion.Euler(Vector3.right * m_lookCameraPitch);
         transform.Rotate(Vector3.up * (m_lookWish.x * m_mouseSensitivity));
         
-        if (m_wishLookOnly) return;
+        //if (m_wishLookOnly) return;
         
         //clunky stuff beyond here.
-        
+        if (Aim())
+            Shoot();
         
     }
 }
