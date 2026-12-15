@@ -21,7 +21,7 @@ public class Player : MonoBehaviour {
 
     [Category("Constant Members")]
 
-    enum States : int { //might be better as STATE class based state machine but can't be fucked
+    enum States : int { //might be better as STATE class based state machine but can't be fucked rn
         ENormal,
         ESprint,
         EAim
@@ -40,27 +40,36 @@ public class Player : MonoBehaviour {
     [SerializeField] private float m_lookSpeed;
     [SerializeField] private float m_mouseSensitivity;
     //[SerializeField] private float m_lookDrag;
-    [SerializeField] private bool m_wishLookOnly;
-
-    //movement
-    [SerializeField] private Vector3 m_moveVelocity;
-    [SerializeField] private Vector2 m_moveWish;
-    private Vector3 m_moveWishVelocity;
-
+    //[SerializeField] private bool m_wishLookOnly;
     //look bs
     [SerializeField] private Vector2 m_lookWish;
+    private Vector2 m_lookAimOffset;
+    private Vector2 m_lookTotalOffset;
     [SerializeField] private float m_lookCameraPitch;
     [Header("Look Sway")]
     private float m_swayi; // sway increment
     private Vector2 m_lookSwayOffset;
+
+    [SerializeField] float m_lookSwayLerpAmmount;
     [SerializeField] float m_lookSwayAmplitude;
     [SerializeField] float m_lookSwaySpeed;
+
+    [Header("Camera specifics")]
+    [SerializeField] private float m_fov;
+    [SerializeField] float m_aimZoomFov;
     
     private Vector2 m_lookVelocity;
     private Vector2 m_lookPunchOffset;//viewpunch, like Counter Strike 
     private Vector3 m_aimForward;
     //aim (part of look, this is for the ray cast direction for the gun based on camera forward)
-    
+
+    [Header("Movement")]
+    //movement
+    [SerializeField] private Vector3 m_moveVelocity;
+    [SerializeField] private Vector2 m_moveWish;
+    private Vector3 m_moveWishVelocity;
+
+   
     
     
 
@@ -95,35 +104,45 @@ public class Player : MonoBehaviour {
 
 
     bool Aim() {
-        if (!m_aimAct.IsPressed()) {
+        if (!m_aimAct.IsPressed() || m_state == States.ESprint) {
             if (m_swayi > 0.0f) 
                 m_swayi -= Time.deltaTime;
             
             m_lookSwayOffset = Vector2.Lerp(m_lookSwayOffset, Vector2.zero, m_lookSpeed * Time.deltaTime);
-            m_lookPunchOffset = Vector2.Lerp(m_lookPunchOffset, Vector2.zero, m_lookSpeed * Time.deltaTime);
+            m_lookAimOffset = Vector2.Lerp(m_lookAimOffset, Vector2.zero, m_lookSpeed * Time.deltaTime);
             
+            if (m_playerCamera.fieldOfView < m_fov) {
+                float curfov = m_playerCamera.fieldOfView;
+                m_playerCamera.fieldOfView = Mathf.Lerp(curfov, m_fov, 40*Time.deltaTime);
+            }
+            
+            if (m_state == States.EAim)
+                m_state = States.ENormal;
             
             return false;
         }
         // function isn't just the is pressed we want to get aim forward and do the remaining camera stuff
         m_state = States.EAim;
         
+        if (m_playerCamera.fieldOfView > m_aimZoomFov) {
+            float curfov = m_playerCamera.fieldOfView;
+            m_playerCamera.fieldOfView = Mathf.Lerp(curfov, m_aimZoomFov, 40*Time.deltaTime);
+        }
+        
         //looksway
         m_swayi += m_lookSwaySpeed * Time.deltaTime;
-        m_lookSwayOffset.x = Mathf.Sin(m_swayi) * m_lookSwayAmplitude;
-        m_lookSwayOffset.y = Mathf.Cos(m_swayi * 2)* m_lookSwayAmplitude;
+        Vector2 lookSwayWish;
+        lookSwayWish.x = Mathf.Sin(m_swayi) * m_lookSwayAmplitude;
+        lookSwayWish.y = Mathf.Cos(m_swayi * 2)* m_lookSwayAmplitude;
+        
+        m_lookSwayOffset = Vector2.Lerp(m_lookSwayOffset, lookSwayWish, m_lookSwayLerpAmmount);
         
         //Aim offsets etc.
-
+        
         return true;
     }
 
     
-    
-    void GetAimForward() {
-        var cameraForward =  m_playerCamera.transform.forward;
-        
-    }
     
     void Shoot() {
         if (!m_currentWeapon) //could do melee here later but what ever
@@ -234,9 +253,9 @@ public class Player : MonoBehaviour {
 
         if (newSpd == velSpd)
             return;
+        
         newSpd /= velSpd;
         m_moveVelocity *= newSpd;
-        
         
     }
     
@@ -246,14 +265,21 @@ public class Player : MonoBehaviour {
         m_lookWish = m_lookAct.ReadValue<Vector2>();
         m_lookCameraPitch -= m_lookWish.y * m_mouseSensitivity;
         m_lookCameraPitch = Mathf.Clamp(m_lookCameraPitch, -88.0f, 88.0f);
-        m_playerCamera.transform.localRotation = Quaternion.Euler(Vector3.right * m_lookCameraPitch);
-        transform.Rotate(Vector3.up * (m_lookWish.x * m_mouseSensitivity));
         
+        transform.Rotate(Vector3.up * (m_lookWish.x * m_mouseSensitivity));
+        if (m_lookAimOffset != Vector2.zero)
+            m_lookPunchOffset = Vector2.Lerp(m_lookPunchOffset, Vector2.zero, m_lookSpeed * Time.deltaTime);
         //if (m_wishLookOnly) return;
         
         //clunky stuff beyond here.
         if (Aim())
             Shoot();
+        
+        m_lookTotalOffset = m_lookSwayOffset + m_lookPunchOffset;
+        
+        m_playerCamera.transform.localRotation = Quaternion.Euler(Vector3.right * m_lookCameraPitch 
+                                                                  + Vector3.right * m_lookTotalOffset.y 
+                                                                  + Vector3.up * m_lookTotalOffset.x);
         
     }
 }
