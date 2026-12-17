@@ -8,7 +8,7 @@ using UnityEngine.Serialization;
 public class Player : MonoBehaviour {
     [Category("References")]
     [SerializeField] private PlayerInput m_pi;
-    [SerializeField] private Camera m_playerCamera;
+    public Camera m_playerCamera;
     [SerializeField] private Camera m_viewModelCamera;
     [SerializeField] private CharacterController m_charC;
     [SerializeField] private LayerMask m_groundMask;
@@ -24,7 +24,8 @@ public class Player : MonoBehaviour {
     enum States : int { //might be better as STATE class based state machine but can't be fucked rn
         ENormal,
         ESprint,
-        EAim
+        EAim,
+        EReloading
     };
     
     [SerializeField] private States m_state = States.ENormal;
@@ -38,12 +39,14 @@ public class Player : MonoBehaviour {
     const float Gravity = 9.81f;
     [Header("look")]
     [SerializeField] private float m_lookSpeed;
+    [SerializeField] private float m_aimSpeed;
     [SerializeField] private float m_mouseSensitivity;
     //[SerializeField] private float m_lookDrag;
     //[SerializeField] private bool m_wishLookOnly;
     //look bs
     [SerializeField] private Vector2 m_lookWish;
     private Vector2 m_lookAimOffset;
+    
     private Vector2 m_lookTotalOffset;
     [SerializeField] private float m_lookCameraPitch;
     [Header("Look Sway")]
@@ -59,8 +62,8 @@ public class Player : MonoBehaviour {
     [SerializeField] float m_aimZoomFov;
     
     private Vector2 m_lookVelocity;
-    private Vector2 m_lookPunchOffset;//viewpunch, like Counter Strike 
-    private Vector3 m_aimForward;
+    public Vector2 m_lookPunchOffset;//viewpunch, like Counter Strike 
+    public Vector3 m_aimForward;
     //aim (part of look, this is for the ray cast direction for the gun based on camera forward)
 
     [Header("Movement")]
@@ -109,7 +112,7 @@ public class Player : MonoBehaviour {
                 m_swayi -= Time.deltaTime;
             
             m_lookSwayOffset = Vector2.Lerp(m_lookSwayOffset, Vector2.zero, m_lookSpeed * Time.deltaTime);
-            m_lookAimOffset = Vector2.Lerp(m_lookAimOffset, Vector2.zero, m_lookSpeed * Time.deltaTime);
+            m_lookAimOffset = Vector2.Lerp(m_lookAimOffset, Vector2.zero, m_aimSpeed * Time.deltaTime);
             
             if (m_playerCamera.fieldOfView < m_fov) {
                 float curfov = m_playerCamera.fieldOfView;
@@ -118,6 +121,8 @@ public class Player : MonoBehaviour {
             
             if (m_state == States.EAim)
                 m_state = States.ENormal;
+
+            m_aimForward = m_playerCamera.transform.forward;
             
             return false;
         }
@@ -138,7 +143,16 @@ public class Player : MonoBehaviour {
         m_lookSwayOffset = Vector2.Lerp(m_lookSwayOffset, lookSwayWish, m_lookSwayLerpAmmount);
         
         //Aim offsets etc.
+        m_lookAimOffset= Vector2.Lerp(m_lookAimOffset, m_lookWish * m_mouseSensitivity,0.003f);
+        if (m_lookAimOffset.magnitude > 30.0f) {
+            m_lookAimOffset.Normalize();
+            m_lookAimOffset *= 30f;
+        }
+        m_lookAimOffset = Vector2.Lerp(m_lookAimOffset, Vector2.zero, m_aimSpeed * Time.deltaTime);
         
+        m_aimForward = m_playerCamera.transform.forward 
+            + m_playerCamera.transform.right * m_lookAimOffset.x
+            + m_playerCamera.transform.up * m_lookAimOffset.y;
         return true;
     }
 
@@ -152,7 +166,7 @@ public class Player : MonoBehaviour {
             && m_shootAct.WasPressedThisFrame())
             || (m_currentWeapon.m_fireType == Weapon.FireType.EAuto
             && m_shootAct.IsPressed())) {
-            m_currentWeapon.Shoot(m_aimForward, m_playerCamera.transform.position);
+            m_currentWeapon.Shoot();
         }
     }
     

@@ -1,17 +1,17 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "Weapon", menuName = "Weapon")]
-public class Weapon : ScriptableObject {
-    [SerializeField] Player m_player;
+public class Weapon : MonoBehaviour {
+    [SerializeField] protected Player m_player;
 
     public enum FireType : int {
         EAuto,
         ESemiAuto,
         EBurst
     }
-    
-    [SerializeField] float m_fireRate;
-    [SerializeField] float m_damage;
+
+    [SerializeField] protected float m_range;
+    [SerializeField] protected float m_fireRate;
+    [SerializeField] protected float m_damage;
     public FireType m_fireType;
     
     
@@ -25,7 +25,11 @@ public class Weapon : ScriptableObject {
         
     }*/
 
-    public virtual void Shoot(Vector3 cameraForward, Vector3 cameraPosition) {
+    public virtual void Shoot() {
         Debug.Log("Base Shoot invoked, this shouldn't be happening...");
+    }
+
+    public virtual void Reload() {
+        Debug.Log("Base Reload invoked, this shouldn't be happening...");
     }
 }
