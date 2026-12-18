@@ -52,7 +52,7 @@ public class Revolver : Weapon {
                 if (Physics.Raycast(cam.transform.position, shootForward, out RaycastHit hit, m_range)) {
                         var hitCollider = hit.collider;
                         if (hitCollider.TryGetComponent<LimbHitBox>(out var limb)) {
-                                limb.Hit();
+                                limb.Hit(m_damage);
                         }
                         
                         Instantiate(m_BulletDecal, hit.point, Quaternion.LookRotation(hit.normal));
@@ -111,6 +111,8 @@ public class Revolver : Weapon {
                         m_Laser.SetPosition(1, hit.point);
                 else 
                         m_Laser.SetPosition(1, m_player.m_aimForward * 10000f);
+                
+                        
         }
 }
 
