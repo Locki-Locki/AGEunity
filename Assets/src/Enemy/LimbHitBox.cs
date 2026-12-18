@@ -19,9 +19,28 @@ public class LimbHitBox : MonoBehaviour {
     [SerializeField] String m_animationTriggerName; // for animation trigger
     [SerializeField] LimbHitBoxType m_limbType;
     
-    void Hit() {
-            m_parentAnimator.SetTrigger(m_animationTriggerName);
-            m_parent.ApplyDamageByLimbType(m_limbType);
+    public void Hit() {
+        switch (m_limbType) {
+            case  LimbHitBoxType.EDebug:
+                Debug.Log("Hit Limb - " + m_animationTriggerName);
+                break;
+            
+            case LimbHitBoxType.EHead://actual implementation
+            case LimbHitBoxType.ELeftArm:
+            case LimbHitBoxType.ERightArm:
+            case LimbHitBoxType.ELeftLeg:
+            case LimbHitBoxType.ERightLeg:
+            case LimbHitBoxType.ETorso:
+            default:
+                m_parentAnimator.SetTrigger(m_animationTriggerName);
+                m_parent.ApplyDamageByLimbType(m_limbType);
+                break;
+            
+            case LimbHitBoxType.ENone:
+                return;
+        }
+        
+            
     }
     
 }

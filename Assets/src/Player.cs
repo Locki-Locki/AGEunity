@@ -1,6 +1,8 @@
 using System.ComponentModel;
+using TMPro;
 using Unity.Mathematics.Geometry;
 using Unity.VisualScripting;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
@@ -12,13 +14,21 @@ public class Player : MonoBehaviour {
     [SerializeField] private Camera m_viewModelCamera;
     [SerializeField] private CharacterController m_charC;
     [SerializeField] private LayerMask m_groundMask;
+    [SerializeField] private TMP_Text m_velocityDisplayDebug;
+    
+    private CursorLockMode m_cursorLockMode =  CursorLockMode.Locked;
+    bool m_cursorHide = false;
+    
     public Weapon m_currentWeapon;
     //Input References
     private InputAction m_lookAct;
     private InputAction m_moveAct;
     private InputAction m_aimAct;
     private InputAction m_shootAct;
-
+    private InputAction m_reloadAct;
+    
+    
+    
     [Category("Constant Members")]
 
     enum States : int { //might be better as STATE class based state machine but can't be fucked rn
@@ -83,6 +93,7 @@ public class Player : MonoBehaviour {
         m_moveAct = m_pi.currentActionMap.FindAction("Move");
         m_aimAct = m_pi.currentActionMap.FindAction("Aim");
         m_shootAct = m_pi.currentActionMap.FindAction("Shoot");
+        m_reloadAct = m_pi.currentActionMap.FindAction("Reload");
     }
 
     /*private void AssignInputAction(string actionName, InputActionReference act) {
@@ -99,12 +110,15 @@ public class Player : MonoBehaviour {
 
     // Update is called once per frame
     void Update() {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        m_velocityDisplayDebug.text = m_moveVelocity.magnitude.ToString();
+        
         Look();
         Move();
         
         
     }
-
 
     bool Aim() {
         if (!m_aimAct.IsPressed() || m_state == States.ESprint) {
@@ -169,7 +183,13 @@ public class Player : MonoBehaviour {
             m_currentWeapon.Shoot();
         }
     }
-    
+
+    void Reload() {
+        if (!m_currentWeapon) //could do melee here later but what ever
+            return;
+        if (m_reloadAct.WasPressedThisFrame())
+            m_currentWeapon.Reload();
+    }
     bool IsGrounded() {
         float maxDistance = 1f;
         float sweepRadius = m_charC.radius * 0.99f;
@@ -288,6 +308,8 @@ public class Player : MonoBehaviour {
         //clunky stuff beyond here.
         if (Aim())
             Shoot();
+        else
+            Reload();
         
         m_lookTotalOffset = m_lookSwayOffset + m_lookPunchOffset;
         

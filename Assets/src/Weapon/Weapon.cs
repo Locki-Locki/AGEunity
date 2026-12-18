@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 public class Weapon : MonoBehaviour {
@@ -13,7 +14,9 @@ public class Weapon : MonoBehaviour {
     [SerializeField] protected float m_fireRate;
     [SerializeField] protected float m_fireRateDelay;
     [SerializeField] protected float m_damage;
+    [SerializeField] protected TMP_Text m_tmpText;
     public FireType m_fireType;
+    public string m_ammoDisplay;
     
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
