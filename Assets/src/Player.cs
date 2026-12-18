@@ -68,7 +68,7 @@ public class Player : MonoBehaviour {
 
     [Header("Movement")]
     //movement
-    [SerializeField] private Vector3 m_moveVelocity;
+    public Vector3 m_moveVelocity;
     [SerializeField] private Vector2 m_moveWish;
     private Vector3 m_moveWishVelocity;
 

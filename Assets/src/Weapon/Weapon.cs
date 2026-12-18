@@ -11,6 +11,7 @@ public class Weapon : MonoBehaviour {
 
     [SerializeField] protected float m_range;
     [SerializeField] protected float m_fireRate;
+    [SerializeField] protected float m_fireRateDelay;
     [SerializeField] protected float m_damage;
     public FireType m_fireType;
     
